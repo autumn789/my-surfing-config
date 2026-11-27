@@ -1,4 +1,5 @@
 // https://raw.githubusercontent.com/autumn789/my-surfing-config/refs/heads/main/fork_yarnet_heavytraffic_nodns.js
+// AUTO-GENERATED from fork_yarnet_heavytraffic.js — DO NOT EDIT DIRECTLY.
 
 /***
  * Clash Verge Rev / Mihomo Party 优化脚本 test2
@@ -14,6 +15,13 @@
  * false = 禁用
  */
 const enable = true
+
+/**
+ * 是否覆写订阅自带的 DNS 配置
+ * true = 使用本脚本内置 DNS 配置
+ * false = 保留订阅自带 DNS（fork_yarnet_heavytraffic_nodns.js 由脚本自动生成，请勿直接编辑）
+ */
+const overrideDns = false
 
 /**
  * 分流规则配置，会自动生成对应的策略组
@@ -152,7 +160,49 @@ const regionDefinitions = [
 const excludeHighPercentage = true
 const globalRatioLimit = 2
 
-// DNS 配置：保留订阅自带 DNS，不进行覆盖
+// DNS 配置
+const chinaDNS = ["119.29.29.29", "223.5.5.5"]
+const foreignDNS = [
+  "https://doh.pub/dns-query",
+  "https://dns.alidns.com/dns-query",
+]
+const dnsConfig = {
+  enable: true,
+  listen: ":1053",
+  ipv6: true,
+  "prefer-h3": true,
+  "use-hosts": true,
+  "use-system-hosts": true,
+  "respect-rules": true,
+  "enhanced-mode": "fake-ip",
+  "fake-ip-range": "198.18.0.1/16",
+  "fake-ip-filter-mode": "whitelist",
+  "fake-ip-filter": [
+    "geosite:gfw",
+    "geosite:jetbrains-ai",
+    "geosite:category-ai-!cn",
+    "geosite:category-ai-chat-!cn",
+    "geosite:category-games-!cn",
+    "geosite:google@!cn",
+    "geosite:telegram",
+    "geosite:facebook",
+    "geosite:google",
+    "geosite:amazon",
+    "geosite:category-bank-jp",
+    "geosite:category-bank-cn@!cn",
+  ],
+  nameserver: foreignDNS,
+  fallback: chinaDNS,
+  "fallback-filter": {
+    geoip: true,
+  },
+  "proxy-server-nameserver": foreignDNS,
+  "nameserver-policy": {
+    "geosite:private": "system",
+    "geosite:tld-cn,cn,steam@cn,category-games@cn,microsoft@cn,apple@cn":
+      chinaDNS,
+  },
+}
 
 // 通用配置
 const ruleProviderCommon = {
@@ -452,6 +502,9 @@ function main(config) {
   config["allow-lan"] = true
   config["bind-address"] = "*"
   config["mode"] = "rule"
+  if (overrideDns) {
+    config["dns"] = dnsConfig
+  }
   config["profile"] = {
     "store-selected": true,
     "store-fake-ip": true,

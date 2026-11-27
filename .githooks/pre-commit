@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+set -e
+
+staged_files="$(git diff --cached --name-only)"
+
+has_source_change=0
+has_nodns_change=0
+
+for f in $staged_files; do
+  case "$f" in
+    fork_yarnet_heavytraffic.js|scripts/build-nodns.mjs)
+      has_source_change=1
+      ;;
+    fork_yarnet_heavytraffic_nodns.js)
+      has_nodns_change=1
+      ;;
+  esac
+done
+
+if [ "$has_source_change" -eq 1 ]; then
+  node scripts/build-nodns.mjs
+  git add fork_yarnet_heavytraffic_nodns.js
+elif [ "$has_nodns_change" -eq 1 ]; then
+  echo "错误: fork_yarnet_heavytraffic_nodns.js 是自动生成的文件，请勿直接编辑。" >&2
+  echo "请修改 fork_yarnet_heavytraffic.js 后再提交。" >&2
+  exit 1
+fi

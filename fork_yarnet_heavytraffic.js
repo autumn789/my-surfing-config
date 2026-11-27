@@ -16,6 +16,13 @@
 const enable = true
 
 /**
+ * 是否覆写订阅自带的 DNS 配置
+ * true = 使用本脚本内置 DNS 配置
+ * false = 保留订阅自带 DNS（fork_yarnet_heavytraffic_nodns.js 由脚本自动生成，请勿直接编辑）
+ */
+const overrideDns = true
+
+/**
  * 分流规则配置，会自动生成对应的策略组
  * 设置的时候可遵循“最小，可用”原则，把自己不需要的规则全禁用掉，提高效率
  * true = 启用
@@ -494,7 +501,9 @@ function main(config) {
   config["allow-lan"] = true
   config["bind-address"] = "*"
   config["mode"] = "rule"
-  config["dns"] = dnsConfig
+  if (overrideDns) {
+    config["dns"] = dnsConfig
+  }
   config["profile"] = {
     "store-selected": true,
     "store-fake-ip": true,
